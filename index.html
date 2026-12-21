@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>博物學家手札 像素版</title>
+<meta name="claude:search" content="A playable pixel-art puzzle game mock-up set in a naturalist's night study. The player walks around the room, opens four wax-sealed letters and solves natural science puzzles about leaf veins, insects, acid-base indicators and finding the North Star, collecting digits to unlock a treasure chest. Retro RPG style with a journal that fills with science notes; an escape-room style teaching aid.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#15231d;--bg2:#1c2f27;--ink:#efe6cf;--mute:#b9b09a;--wood:#5b3a21;--wood2:#7a5130;--brass:#d8a63c;--wax:#c8342c;--win:#1f2f38;--line:#e8d9a8}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "DotGothic16","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+header.band{padding-bottom:8px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:400;letter-spacing:.02em}
+.sub{margin:8px 0 0;color:var(--mute)}
+.housing{background:var(--wood);border-radius:18px;padding:clamp(8px,1.6vw,16px);box-shadow:inset 0 0 0 4px var(--wood2),inset 0 0 0 7px #3e2614,0 24px 50px #0009}
+.screen{position:relative;border:4px solid #1a110a;border-radius:6px;overflow:hidden;background:#000;aspect-ratio:320/192}
+#cv{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer;touch-action:manipulation}
+.hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
+.seals{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sl{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#4a2a22;color:#b98a7e;border:3px solid #2a1712;font-size:18px}
+.sl.on{background:var(--wax);color:#ffe9b0;border-color:#7d1d18;box-shadow:0 0 0 2px var(--brass)}
+.code{margin-left:6px;color:var(--mute);font-size:15px}
+#hint{flex:1 1 220px;color:#ffe9b0;font-size:15px;min-height:24px}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{min-height:44px;padding:6px 16px;background:#2a3d45;border:3px solid var(--line);box-shadow:inset -3px -3px 0 #16242a,inset 3px 3px 0 #3d5560;border-radius:0}
+.btn:hover{background:#33505b}
+.btn:focus-visible,.pick:focus-visible,.dial button:focus-visible{outline:3px solid #ffe9b0;outline-offset:2px}
+.btn.red{background:var(--wax);box-shadow:inset -3px -3px 0 #7d1d18,inset 3px 3px 0 #e0574d}
+.keys{margin:10px 0 0;color:var(--mute);font-size:14px}
+.talk{position:absolute;left:3%;right:3%;bottom:4%;background:#14232bee;border:3px solid var(--line);box-shadow:0 0 0 3px #14232b;padding:clamp(6px,1.4vw,14px) clamp(8px,1.6vw,16px);font-size:clamp(13px,1.9vw,18px);line-height:1.5;cursor:pointer;min-height:22%}
+.talk b{color:#ffe9b0;font-weight:400}
+.talk .more{position:absolute;right:10px;bottom:4px;animation:bl 1s steps(2) infinite;color:#ffe9b0}
+@keyframes bl{50%{opacity:0}}
+.ov{position:fixed;inset:0;background:#0a120ecc;display:grid;place-items:center;padding:12px;z-index:5}
+.ov[hidden],.talk[hidden]{display:none}
+.win{width:min(680px,100%);max-height:92vh;overflow:auto;background:#1b2d35;border:4px solid var(--line);box-shadow:0 0 0 4px #0e1a1f,0 20px 50px #000a;padding:clamp(14px,3vw,24px)}
+.lt{display:flex;gap:12px;align-items:center}
+.lt .wx{width:46px;height:46px;flex:none;border-radius:50%;background:var(--wax);display:grid;place-items:center;color:#ffe9b0;font-size:22px;border:3px solid #7d1d18}
+.lt div{flex:1}
+.lt small{color:var(--mute);font-size:14px}
+.lt h3{margin:0;font-weight:400;font-size:clamp(22px,3.4vw,28px);line-height:1.1}
+.rd{background:#efe2bf;color:#2b1d10;padding:12px 14px;margin:14px 0;border:3px solid #a8875a;line-height:1.65}
+.g6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pick{background:#24404a;border:3px solid #4d6b75;padding:8px 4px 6px;display:grid;justify-items:center;gap:4px;min-height:44px}
+.pick img,.pick canvas{width:64px;height:64px;image-rendering:pixelated}
+.pick.on{border-color:#ffe9b0;background:#3d5a3a;box-shadow:inset 0 0 0 2px #ffe9b0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.msg{color:#ffd28a;min-height:1.6em;margin:10px 0 0}
+.flasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+.flasks canvas{width:72px;height:90px;image-rendering:pixelated}
+.flasks p{margin:2px 0 6px;font-size:15px;color:var(--mute)}
+.ph{display:flex;height:18px;margin:14px 0 2px;border:3px solid #0e1a1f}
+.ph i{flex:1}
+.phl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+#sky{width:100%;aspect-ratio:240/150;image-rendering:pixelated;cursor:crosshair;border:3px solid #0e1a1f;display:block;touch-action:manipulation}
+.dials{display:flex;gap:10px;justify-content:center;margin:10px 0}
+.dial{display:grid;gap:4px;justify-items:center}
+.dial button{width:56px;height:44px;background:#2a3d45;border:3px solid var(--line);font-size:18px}
+.dial span{width:56px;height:64px;display:grid;place-items:center;background:#0e1a1f;color:#ffe9b0;font-size:38px;border:3px solid var(--brass)}
+.win.ok{border-color:#ffe9b0}
+.stamp{display:flex;gap:16px;align-items:center;margin:14px 0;padding:12px;border:3px dashed var(--brass)}
+.stamp b{font-size:56px;line-height:1;color:#ffe9b0;font-weight:400;min-width:56px;text-align:center}
+.jr{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:14px}
+.tabs{display:grid;gap:6px;align-content:start}
+.tabs button{min-height:44px;text-align:left;padding:6px 10px;background:#24404a;border:3px solid #4d6b75}
+.tabs button.on{border-color:#ffe9b0}
+.page{background:#efe2bf;color:#2b1d10;border:3px solid #a8875a;padding:14px 16px;min-height:280px}
+.page h4{margin:0 0 6px;font-weight:400;font-size:22px}
+.page img{width:72px;height:72px;image-rendering:pixelated;float:right;margin:0 0 6px 10px}
+.page .lock{display:grid;place-items:center;min-height:220px;text-align:center;color:#7b5b3a}
+.page .lock i{width:64px;height:64px;border-radius:50%;background:var(--wax);border:4px solid #7d1d18;display:block;margin:0 auto 10px}
+.page .dg{display:inline-block;margin-top:8px;padding:2px 10px;border:2px solid #7b5b3a}
+@media(max-width:560px){.jr{grid-template-columns:minmax(0,1fr)}.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs button{font-size:14px;padding:4px}.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.pick img{width:52px;height:52px}}
+.info{background:var(--bg2)}
+.info h2{font-weight:400;font-size:clamp(26px,3.6vw,34px);margin:0 0 16px;line-height:1.1}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 22px;padding:0;list-style:none}
+.steps li{background:#2a3d45;padding:12px 10px;border-bottom:4px solid var(--brass);font-size:15px;position:relative}
+.steps li:last-child{background:var(--wax);border-color:#ffe9b0}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.lv div{border-top:4px solid var(--line);padding-top:10px}
+.lv b{display:block;font-weight:400;font-size:20px}
+.lv span{color:var(--mute);font-size:15px}
+.note{margin:22px 0 0;color:var(--mute);font-size:15px;max-width:70ch}
+@media(max-width:760px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.lv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.talk .more{animation:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>博物學家手札</h1>
+  <p class="sub">像素解謎教具・軟體示意版｜國中自然科學</p>
+</div></header>
+
+<main class="band" style="padding-top:12px"><div class="wrap">
+  <div class="housing">
+    <div class="screen">
+      <canvas id="cv" width="320" height="192" aria-label="博物學家的書房，可走動的遊戲畫面"></canvas>
+      <div id="talk" class="talk" hidden></div>
+    </div>
+    <div class="hud">
+      <div class="seals" id="seals"></div>
+      <div id="hint"></div>
+      <div class="row" style="margin:0">
+        <button class="btn" id="bJ">手札</button>
+        <button class="btn" id="bR">重來</button>
+      </div>
+    </div>
+  </div>
+  <p class="keys">方向鍵或 WASD 移動，空白鍵調查，J 打開手札。手機或觸控：直接點物件，角色會自己走過去。</p>
+</div></main>
+
+<section class="band info"><div class="wrap">
+  <h2>一堂課的流程：從謎語走到寶箱</h2>
+  <ol class="steps">
+    <li>拆開密函，讀謎語</li>
+    <li>用自然科知識解任務</li>
+    <li>得到一個線索數字</li>
+    <li>四個數字拼成密碼</li>
+    <li>打開寶箱，完成手札</li>
+  </ol>
+  <div class="lv">
+    <div><b>第一封・葉脈</b><span>生物：單子葉與雙子葉植物</span></div>
+    <div><b>第二封・標本櫃</b><span>生物：昆蟲與節肢動物分類</span></div>
+    <div><b>第三封・燒瓶</b><span>化學：酸鹼與廣用試劑</span></div>
+    <div><b>第四封・星空</b><span>地科：北斗七星找北極星</span></div>
+  </div>
+  <p class="note">這是軟體示意版，關卡內容是範例。實體版之後再設計：密函、手札和寶盒可以做成實體教具，App 負責謎題、提示和計時。</p>
+</div></section>
+
+<div id="ov" class="ov" hidden></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const cv=$('cv'),g=cv.getContext('2d'),W=320,H=192,T=16;
+g.imageSmoothingEnabled=false;
+
+/* ---------- state ---------- */
+const fresh=()=>({solved:{plant:0,bug:0,lab:0,star:0},intro:0,open:0,px:152,py:150,dir:'d'});
+let st=fresh();
+const DIG={plant:4,bug:6,lab:7,star:5},ORDER=['plant','bug','lab','star'];
+
+/* ---------- pixel helpers ---------- */
+const PAL={k:'#1b1410',h:'#c9a46a',H:'#6b4a2a',s:'#f1c7a0',e:'#1b1410',r:'#5a3a24',c:'#3f6b4f',b:'#9a6a32',p:'#3a3550',o:'#4a2f1c',w:'#d7e8ea',O:'#e8892a',Y:'#ffe9b0',B:'#6e4120',A:'#8a3b22',P:'#6a5a7a',C:'#b5482a',S:'#c9a04a',G:'#3f7d3a'};
+function px(ctx,rows,x,y,pal,flip){
+  rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const ch=r[flip?r.length-1-i:i];if(ch==='.'||ch===' ')continue;ctx.fillStyle=(pal&&pal[ch])||PAL[ch]||'#f0f';ctx.fillRect(x+i,y+j,1,1)}});
+}
+function spr(rows,pal){
+  const w=Math.max(...rows.map(r=>r.length)),c=document.createElement('canvas');
+  c.width=w;c.height=rows.length;px(c.getContext('2d'),rows,0,0,pal);return c;
+}
+const url=c=>c.toDataURL();
+function blob(ctx,cx,cy,rx,ry,col){ctx.fillStyle=col;for(let y=-ry;y<=ry;y++){const w=Math.round(rx*Math.sqrt(1-(y*y)/(ry*ry)));ctx.fillRect(cx-w,cy+y,w*2+1,1)}}
+
+/* ---------- player sprites (12x16) ---------- */
+const HEAD=["....kkkk....","...khhhhk...","..khhhhhhk..",".kHHHHHHHHk.","kkhhhhhhhhkk"];
+const BODY=["..kcccccck..",".kccbccccck.",".kscbcccccsk","..kcccccck.."];
+const L0=["..kppkkppk..","..kookkook.."],L1=["..kppk.kppk.",".kook...kook"];
+const FD=["..kssssssk..","..ksesseskk.".slice(0,12),"..kssssssk..","...kssssk..."];
+const FS=["..kssssssk..","..kssssesk..","..kssssssk..","...kssssk..."];
+const FU=["..krrrrrrk..","..krrrrrrk..","..krrrrrrk..","...krrrrk..."];
+FD[1]="..ksesseskk.".replace("eskk.","esk..");
+const PL={};
+for(const [d,f] of [['d',FD],['s',FS],['u',FU]])PL[d]=[HEAD.concat(f,BODY,L0),HEAD.concat(f,BODY,L1)];
+
+/* ---------- puzzle sprites ---------- */
+const BUGS={
+ butterfly:{n:'蝴蝶',ins:1,r:["................","..k..........k..","...k........k...",".OOOO..kk..OOOO.","OOOYOO.kk.OOYOOO","OOOOOO.kk.OOOOOO",".OOOOOOkkOOOOOO.","..OOOO.kk.OOOO..","...OOO.kk.OOO...","..OOOO.kk.OOOO..",".OOOYO.kk.OYOOO.",".OOOO..kk..OOOO.","..OO...kk...OO..",".......kk.......","................","................"]},
+ beetle:{n:'獨角仙',ins:1,r:[".......kk.......",".......kk.......","......kBBk......",".k...kBBBBk...k.","..k.kBBBBBBk.k..","...kBBBBBBBBk...",".kkkBBBBBBBBkkk.","k..kBBBkkBBBk..k","...kBBBkkBBBk...",".kkkBBBkkBBBkkk.","k..kBBBkkBBBk..k","...kBBBkkBBBk...","....kBBkkBBk....",".....kkkkkk.....","................","................"]},
+ ant:{n:'螞蟻',ins:1,r:["................","....k......k....",".....k....k.....","......kkkk......","......kAAk......","......kkkk......","..k....kk....k..","...kkkkAAkkkk...","..k...kAAk...k..",".......kk.......","..k...kkkk...k..","...kkkAAAAkkk...","..k..kAAAAAk.k..",".....kAAAAk.....","......kkkk......","................"]},
+ spider:{n:'蜘蛛',ins:0,r:["................",".k....k..k....k.","..k...k..k...k..","...k..kkkk..k...","kk..kkPPPPkk..kk","..kkkPPPPPPkkk..","....kPPPPPPk....","kk..kkPPPPkk..kk","..kk..kPPk..kk..","....k.kPPk.k....","...k.kPPPPk.k...","..k..kPPPPk..k..",".k....kPPk....k.",".......kk.......","................","................"]},
+ centipede:{n:'蜈蚣',ins:0,r:[".......kk.......","......k..k......",".....kCCCk......","...k.kCCk.k.....","....kkCCkk......","...k.kCCk.k.....","....kkCCkk......","...k.kCCk.k.....","....kkCCkk......","...k.kCCk.k.....","....kkCCkk......","...k.kCCk.k.....","....kkCCkk......","...k.kCCk.k.....",".....kCCk.......","......kk........"]},
+ scorpion:{n:'蠍子',ins:0,r:["...........kk...","..........k..k..","..........k.k...","...........k....","..........kk....",".........kSSk...","....kkkkkSSk....","..kkSSSSSSk.....",".kSSSSSSSSk.....","k.kSSSSSSk.k....",".k.kSSSSSk..k...","k..kSSSSk..k....","..k.kSSk.k......",".kk.kk.kk.kk....","kSSk......kSSk..",".kk........kk..."]}
+};
+const BUG_ORDER=['spider','butterfly','centipede','beetle','scorpion','ant'];
+
+function leaf(shape,col){
+  const c=document.createElement('canvas');c.width=16;c.height=16;const x=c.getContext('2d');
+  const dark='#24401f',vein='#cfe6a8',cx=8;
+  const hw=t=>{const s=Math.sin(Math.PI*t);
+    if(shape==='blade')return Math.max(0.6,2.4*s);
+    if(shape==='wide')return Math.max(0.6,2.8*Math.pow(s,.6));
+    if(shape==='lance')return Math.max(0.6,3.4*s);
+    if(shape==='heart')return Math.max(0.6,6.2*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.15)),.8));
+    return Math.max(0.6,5*s);};
+  for(let y=1;y<=14;y++){
+    const t=(y-1)/13;let w=Math.round(hw(t));
+    if(shape==='saw'&&y%2&&w>1)w+=1;
+    x.fillStyle=dark;x.fillRect(cx-w-1,y,w*2+3,1);
+    x.fillStyle=col;x.fillRect(cx-w,y,w*2+1,1);
+  }
+  x.fillStyle=vein;
+  const par=shape==='blade'||shape==='wide'||shape==='lance';
+  for(let y=2;y<=13;y++){
+    const w=Math.round(hw((y-1)/13));
+    x.fillRect(cx,y,1,1);
+    if(par&&w>=2){x.fillRect(cx-Math.ceil(w/2)-0,y,1,1);x.fillRect(cx+Math.ceil(w/2),y,1,1)}
+  }
+  if(!par)for(const y0 of [5,8,11]){const w=Math.round(hw((y0-1)/13));for(let d=1;d<w;d++){x.fillRect(cx+d,y0-Math.ceil(d/2),1,1);x.fillRect(cx-d,y0-Math.ceil(d/2),1,1)}}
+  x.fillStyle='#6b4a2a';x.fillRect(cx,15,1,1);
+  return c;
+}
+const LEAVES=[
+ {n:'向日葵',m:0,s:'heart',c:'#4f8f3a'},
+ {n:'稻',m:1,s:'blade',c:'#9bbf4a'},
+ {n:'百合',m:1,s:'lance',c:'#6fae5a'},
+ {n:'玫瑰',m:0,s:'saw',c:'#3f7d3a'},
+ {n:'玉米',m:1,s:'wide',c:'#5f9e3a'},
+ {n:'竹',m:1,s:'blade',c:'#7cae4a'}
+];
+const FLASK=["......kkkk......","......kwwk......","......kwwk......","......kwwk......",".....kkwwkk.....","....kwwwwwwk....","...kwwwwwwwwk...","..kwwwwwwwwwwk..","..kLLLLLLLLLLk..",".kLLLLLLLLLLLLk.",".kLLLLLLLLLLLLk.",".kLLLLLLLLLLLLk.","..kLLLLLLLLLLk..","...kkkkkkkkkk..."];
+const SOL=[{k:'A',n:'肥皂水',ph:'約 9–10',col:'#3f5fd0',t:'鹼性'},{k:'B',n:'白醋',ph:'約 3',col:'#e0462e',t:'酸性'},{k:'C',n:'食鹽水',ph:'7',col:'#3fae4a',t:'中性'}];
+
+/* ---------- journal pages ---------- */
+const JOUR={
+ plant:{t:'葉脈的祕密',img:()=>url(leaf('lance','#6fae5a')),k:'單子葉植物：葉脈平行、鬚根，花瓣多為 3 的倍數，例如稻、玉米、百合、竹。雙子葉植物：葉脈網狀、軸根，花瓣多為 4 或 5 的倍數，例如向日葵、玫瑰。'},
+ bug:{t:'標本櫃裡的冒牌貨',img:()=>url(spr(BUGS.beetle.r)),k:'昆蟲的身體分成頭、胸、腹三部分，胸部有 3 對腳（共 6 隻），多數有 2 對翅膀。蜘蛛和蠍子有 8 隻腳、身體分成頭胸部和腹部；蜈蚣每一節都有 1 對腳。牠們都是節肢動物，但不是昆蟲。'},
+ lab:{t:'三瓶無名溶液',img:()=>{const p={L:'#3fae4a'};return url(spr(FLASK,p))},k:'廣用試劑遇酸偏紅、中性呈綠色、遇鹼偏藍紫。白醋約 pH 3（酸性），食鹽水 pH 7（中性），肥皂水約 pH 9–10（鹼性）。pH 小於 7 是酸性，大於 7 是鹼性。'},
+ star:{t:'永不移動的星',img:null,k:'北極星幾乎正對地球自轉軸的北端，所以整晚看起來幾乎不動，可以用來辨認北方。找法：把北斗七星勺口的兩顆星（天璇、天樞）連起來，往天樞方向延長約 5 倍。在台灣，北極星的仰角大約等於當地緯度。'}
+};
+
+/* ---------- room ---------- */
+const STA=[
+ {id:'desk',name:'師父的書桌',x:8,y:6,w:4,h:2},
+ {id:'plant',name:'溫室盆栽',x:2,y:3,w:2,h:2,n:1},
+ {id:'bug',name:'標本櫃',x:6,y:2,w:3,h:2,n:2},
+ {id:'lab',name:'實驗桌',x:14,y:8,w:4,h:2,n:3},
+ {id:'star',name:'望遠鏡',x:15,y:3,w:2,h:2,n:4},
+ {id:'chest',name:'上鎖的寶箱',x:2,y:9,w:2,h:2,n:5}
+];
+function walk(c,r){
+  if(c<1||c>18||r<3||r>10)return false;
+  for(const s of STA)if(c>=s.x&&c<s.x+s.w&&r>=s.y&&r<s.y+s.h)return false;
+  return true;
+}
+const free=(x,y)=>walk(Math.floor(x/T),Math.floor(y/T));
+const canStand=(x,y)=>free(x-5,y-4)&&free(x+5,y-4)&&free(x-5,y)&&free(x+5,y);
+
+/* static background */
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;
+{
+ const b=bg.getContext('2d');
+ b.fillStyle='#2e2118';b.fillRect(0,0,W,48);
+ b.fillStyle='#3a291c';for(let x=0;x<W;x+=16)b.fillRect(x,0,1,48);
+ const BOOK=['#8a2f2a','#2f5a7a','#5a7a3a','#b08a3a','#6a3a6a','#3a6a6a','#9a5a2a','#d8c8a0'];
+ const shelf=(x0,x1)=>{
+  b.fillStyle='#4a3020';b.fillRect(x0,2,x1-x0,45);
+  for(const sy of [5,20,35]){
+   b.fillStyle='#1c130d';b.fillRect(x0+2,sy-1,x1-x0-4,13);
+   let x=x0+3,i=0;
+   while(x<x1-6){const w=2+((x*7+sy)%3),hh=8+((x*13+sy)%4);b.fillStyle=BOOK[(x*3+sy+i)%BOOK.length];b.fillRect(x,sy+12-hh,w,hh);b.fillStyle='#0003';b.fillRect(x+w-1,sy+12-hh,1,hh);x+=w+(i%4===3?2:0);i++}
+   b.fillStyle='#6b4630';b.fillRect(x0,sy+12,x1-x0,2);
+  }
+ };
+ shelf(14,90);shelf(150,204);shelf(292,318);
+ /* window */
+ b.fillStyle='#6b4a2a';b.fillRect(208,2,82,44);
+ const gr=b.createLinearGradient(0,6,0,42);gr.addColorStop(0,'#101c3a');gr.addColorStop(1,'#2f4a7a');
+ b.fillStyle=gr;b.fillRect(212,6,74,36);
+ b.fillStyle='#f4ecc8';blob(b,272,14,4,4,'#f4ecc8');b.fillStyle='#2a3f6a';blob(b,274,13,3,3,'#1a2a50');
+ b.fillStyle='#fff';for(const [x,y] of [[218,10],[230,16],[244,9],[226,30],[252,22],[238,34],[262,30],[280,36],[220,22]])b.fillRect(x,y,1,1);
+ b.fillStyle='#6b4a2a';b.fillRect(247,6,3,36);b.fillRect(212,23,74,2);
+ b.fillStyle='#8a6038';b.fillRect(206,44,86,4);
+ /* floor */
+ for(let y=48;y<176;y+=8){b.fillStyle=(y/8)%2?'#6e4a2c':'#77502f';b.fillRect(0,y,W,8);b.fillStyle='#5a3a22';b.fillRect(0,y+7,W,1);for(let x=((y*5)%40);x<W;x+=40)b.fillRect(x,y,1,7)}
+ b.fillStyle='#0004';b.fillRect(0,48,W,4);
+ /* side walls + baseboard */
+ b.fillStyle='#2a1d14';b.fillRect(0,48,14,128);b.fillRect(306,48,14,128);
+ b.fillStyle='#3a281b';b.fillRect(12,48,2,128);b.fillRect(306,48,2,128);
+ b.fillStyle='#241810';b.fillRect(0,176,W,16);b.fillStyle='#4a3020';b.fillRect(0,176,W,2);
+ /* rug */
+ b.fillStyle='#6a2222';b.fillRect(100,84,120,66);
+ b.fillStyle='#c49a3a';b.fillRect(104,88,112,2);b.fillRect(104,144,112,2);b.fillRect(104,88,2,58);b.fillRect(214,88,2,58);
+ b.fillStyle='#8a3a2a';for(let x=112;x<212;x+=12)for(let y=96;y<142;y+=12){b.fillRect(x,y,4,4)}
+ b.fillStyle='#e0c070';for(let x=100;x<220;x+=6){b.fillRect(x,82,2,2);b.fillRect(x,150,2,2)}
+}
+
+/* ---------- objects ---------- */
+let tick=0;
+function sparkle(x,y){
+  const f=Math.floor(tick/10)%4;if(f===3)return;
+  g.fillStyle=f===1?'#fff':'#ffe9b0';g.fillRect(x,y-2,1,5);g.fillRect(x-2,y,5,1);
+  if(f===1){g.fillRect(x-1,y-1,3,3)}
+}
+function done(id){return id==='desk'?st.intro:id==='chest'?st.open:st.solved[id]}
+const DRAW={
+ plant(){
+  g.fillStyle='#0005';g.fillRect(36,79,26,3);
+  blob(g,40,57,9,5,'#2f6a2f');blob(g,56,55,9,5,'#3f7d3a');blob(g,48,45,7,9,'#4f8f3a');blob(g,42,48,5,4,'#5aa046');blob(g,55,47,4,6,'#5aa046');
+  g.fillStyle='#9fd07a';g.fillRect(48,38,1,14);g.fillRect(36,57,8,1);g.fillRect(52,55,9,1);
+  g.fillStyle='#c96a48';g.fillRect(34,62,28,4);g.fillStyle='#b5583a';g.fillRect(36,66,24,13);g.fillStyle='#8a3f28';g.fillRect(54,66,6,13);
+ },
+ bug(){
+  g.fillStyle='#4a3020';g.fillRect(94,22,52,4);
+  g.fillStyle='#5a3b22';g.fillRect(96,26,48,38);
+  g.fillStyle='#a8c8c8';g.fillRect(100,30,19,21);g.fillRect(121,30,19,21);
+  g.fillStyle='#d8ecec';g.fillRect(101,31,2,8);g.fillRect(122,31,2,8);
+  g.fillStyle='#2a1d14';for(const [x,y] of [[106,35],[112,42],[127,36],[133,44],[108,46],[130,32]]){g.fillRect(x,y,3,2);g.fillRect(x+1,y-1,1,4)}
+  g.fillStyle='#4a3020';g.fillRect(100,54,40,8);g.fillStyle='#d8a63c';g.fillRect(109,57,3,2);g.fillRect(128,57,3,2);
+  g.fillStyle='#0005';g.fillRect(96,64,48,2);
+ },
+ star(){
+  g.fillStyle='#0005';g.fillRect(244,78,26,3);
+  g.fillStyle='#3a2a1a';
+  for(let i=0;i<14;i++){g.fillRect(256-Math.round(i*0.7),64+i,2,1);g.fillRect(256+Math.round(i*0.7),64+i,2,1);g.fillRect(257,64+i,1,1)}
+  for(let i=0;i<26;i++){const x=246+i*0.95,y=70-i*0.95;g.fillStyle='#c9a04a';g.fillRect(Math.round(x),Math.round(y)-2,4,4);g.fillStyle='#8a6a2a';g.fillRect(Math.round(x),Math.round(y)+1,4,1)}
+  g.fillStyle='#e8c870';g.fillRect(268,44,6,6);g.fillStyle='#1b1410';g.fillRect(244,68,3,3);
+ },
+ desk(){
+  g.fillStyle='#0005';g.fillRect(128,128,66,3);
+  g.fillStyle='#4a2e18';g.fillRect(132,114,4,14);g.fillRect(186,114,4,14);
+  g.fillStyle='#8a5a33';g.fillRect(126,98,68,16);g.fillStyle='#6b4426';g.fillRect(126,112,68,6);g.fillStyle='#a06a3e';g.fillRect(126,98,68,2);
+  g.fillStyle='#e9dcb5';g.fillRect(146,100,28,11);g.fillStyle='#8a7550';g.fillRect(159,100,1,11);
+  g.fillStyle='#a8957a';for(let y=103;y<110;y+=2){g.fillRect(148,y,9,1);g.fillRect(162,y,9,1)}
+  g.fillStyle='#f4efe0';g.fillRect(182,93,4,8);g.fillStyle=tick%20<10?'#ffd24a':'#ff9a3a';g.fillRect(183,89,2,4);g.fillStyle='#fff7c0';g.fillRect(183,91,1,1);
+  if(!st.intro){g.fillStyle='#efe4c4';g.fillRect(131,101,12,8);g.fillStyle='#c8342c';g.fillRect(136,103,3,3)}
+ },
+ lab(){
+  g.fillStyle='#0005';g.fillRect(224,160,66,3);
+  g.fillStyle='#2e3a3f';g.fillRect(226,140,4,20);g.fillRect(282,140,4,20);
+  g.fillStyle='#4a5a60';g.fillRect(222,132,68,10);g.fillStyle='#6a7d84';g.fillRect(222,132,68,2);
+  const cols=st.solved.lab?['#3f5fd0','#e0462e','#3fae4a']:['#cfd8d0','#cfd8d0','#cfd8d0'];
+  [[232,0],[248,1],[264,2]].forEach(([x,i])=>{
+   g.fillStyle='#d7e8ea';g.fillRect(x+3,118,3,6);g.fillRect(x+1,124,7,8);
+   g.fillStyle=cols[i];g.fillRect(x+1,127,7,5);g.fillStyle='#1b1410';g.fillRect(x+3,117,3,1);
+  });
+  g.fillStyle='#6b4426';g.fillRect(278,122,10,10);g.fillStyle='#d7e8ea';g.fillRect(280,116,2,8);g.fillRect(284,116,2,8);
+ },
+ chest(){
+  g.fillStyle='#0005';g.fillRect(34,172,30,3);
+  if(st.open){g.fillStyle='#ffe9b066';blob(g,48,150,14,8,'#ffe9b044')}
+  g.fillStyle='#7a4a22';g.fillRect(34,154,28,18);
+  g.fillStyle='#8a5a2e';if(st.open){g.fillRect(34,140,28,6)}else{g.fillRect(34,146,28,9);g.fillRect(36,144,24,2)}
+  g.fillStyle='#d8a63c';g.fillRect(34,156,28,2);g.fillRect(40,st.open?140:144,2,st.open?6:28);g.fillRect(54,st.open?140:144,2,st.open?6:28);g.fillRect(40,154,2,18);g.fillRect(54,154,2,18);
+  if(!st.open){g.fillRect(45,157,6,7);g.fillStyle='#1b1410';g.fillRect(47,159,2,3)}
+  else{g.fillStyle='#ffe9b0';g.fillRect(44,150,8,4)}
+ }
+};
+const BOT={plant:80,bug:66,star:80,desk:128,lab:160,chest:174};
+
+/* ---------- loop ---------- */
+const keys={};let path=[],goal=null,walking=false;
+function nearest(){
+  let best=null,bd=1e9;
+  for(const s of STA){
+    const x0=s.x*T-12,y0=Math.max(s.y,3)*T-14,x1=(s.x+s.w)*T+12,y1=(s.y+s.h)*T+14;
+    if(st.px>=x0&&st.px<=x1&&st.py>=y0&&st.py<=y1){
+      const d=Math.hypot(st.px-(s.x+s.w/2)*T,st.py-(s.y+s.h/2)*T);if(d<bd){bd=d;best=s}
+    }
+  }
+  return best;
+}
+function step(){
+  tick++;
+  const busy=!$('ov').hidden||!$('talk').hidden;
+  let dx=0,dy=0;
+  if(!busy){
+    if(keys.ArrowLeft||keys.a)dx-=1;if(keys.ArrowRight||keys.d)dx+=1;if(keys.ArrowUp||keys.w)dy-=1;if(keys.ArrowDown||keys.s)dy+=1;
+    if(dx||dy){path=[];goal=null}
+    else if(path.length){
+      const [tx,ty]=path[0],ex=tx-st.px,ey=ty-st.py,d=Math.hypot(ex,ey);
+      if(d<1.6){st.px=tx;st.py=ty;path.shift();if(!path.length&&goal){const s=goal;goal=null;face(s);interact(s)}}
+      else{dx=ex/d;dy=ey/d}
+    }
+  }
+  walking=!!(dx||dy);
+  if(walking){
+    const sp=1.3,n=Math.hypot(dx,dy)||1,vx=dx/n*sp,vy=dy/n*sp;
+    if(canStand(st.px+vx,st.py))st.px+=vx;
+    if(canStand(st.px,st.py+vy))st.py+=vy;
+    if(Math.abs(dx)>Math.abs(dy))st.dir=dx<0?'l':'r';else st.dir=dy<0?'u':'d';
+  }
+  draw();
+  const s=nearest();
+  $('hint').textContent=busy?'':s?`空白鍵或點一下：調查「${s.name}」`:(st.intro?'':'先到中間的書桌看看師父留下的信');
+  requestAnimationFrame(step);
+}
+function face(s){const cx=(s.x+s.w/2)*T,cy=(s.y+s.h/2)*T,dx=cx-st.px,dy=cy-st.py;st.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):(dy<0?'u':'d')}
+function draw(){
+  g.drawImage(bg,0,0);
+  const items=STA.map(s=>({y:BOT[s.id],f:()=>DRAW[s.id]()}));
+  items.push({y:st.py,f:drawPlayer});
+  items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
+  for(const s of STA){
+    const ready=s.id==='desk'?!st.intro:s.id==='chest'?(!st.open&&ORDER.every(k=>st.solved[k])):(st.intro&&!st.solved[s.id]);
+    if(ready)sparkle((s.x+s.w)*T-4,Math.max(s.y*T,24)-2);
+  }
+}
+function drawPlayer(){
+  const x=Math.round(st.px)-6,y=Math.round(st.py)-16;
+  g.fillStyle='#0006';g.fillRect(x+2,y+15,8,2);
+  const fr=walking?Math.floor(tick/8)%2:0,d=st.dir==='u'?'u':st.dir==='d'?'d':'s';
+  px(g,PL[d][fr],x,y,null,st.dir==='l');
+}
+
+/* ---------- path finding (click to walk) ---------- */
+function bfs(from,targets){
+  const key=(c,r)=>c+','+r,prev={},q=[from];prev[key(...from)]=null;
+  const tset=new Set(targets.map(t=>key(...t)));
+  while(q.length){
+    const [c,r]=q.shift();
+    if(tset.has(key(c,r))){const out=[];let k=key(c,r);while(k){const [a,b]=k.split(',').map(Number);out.unshift([a*T+8,b*T+10]);k=prev[k]}return out}
+    for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=[c+dc,r+dr],k=key(...n);if(!(k in prev)&&walk(...n)){prev[k]=key(c,r);q.push(n)}}
+  }
+  return null;
+}
+cv.addEventListener('pointerdown',e=>{
+  if(!$('ov').hidden)return;
+  if(!$('talk').hidden){adv();return}
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+  const from=[Math.floor(st.px/T),Math.floor((st.py-4)/T)];
+  if(!walk(...from)){from[1]=Math.floor(st.py/T)}
+  const s=STA.find(s=>x>=s.x*T-4&&x<(s.x+s.w)*T+4&&y>=s.y*T-16&&y<(s.y+s.h)*T+4);
+  if(s){
+    if(nearest()===s){face(s);interact(s);return}
+    const adj=[];for(let c=s.x-1;c<=s.x+s.w;c++)for(let r2=s.y-1;r2<=s.y+s.h;r2++)if(walk(c,r2))adj.push([c,r2]);
+    const p=bfs(from,adj);if(p){path=p.slice(1);goal=s;if(!path.length){goal=null;face(s);interact(s)}}
+    return;
+  }
+  const t=[Math.floor(x/T),Math.floor(y/T)];
+  if(walk(...t)){const p=bfs(from,[t]);if(p){path=p.slice(1);goal=null}}
+});
+addEventListener('keydown',e=>{
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(!$('ov').hidden){if(k==='Escape')closeOv();return}
+  if(!$('talk').hidden){if(k===' '||k==='Enter'){e.preventDefault();adv()}return}
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(k))e.preventDefault();
+  if(k===' '||k==='Enter'){const s=nearest();if(s)interact(s);return}
+  if(k==='j'){journal();return}
+  keys[k]=1;
+});
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=0});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+
+/* ---------- dialogue ---------- */
+let lines=[],li=0,shown=0,full='',onEnd=null,typer=null;
+function talk(ls,cb){lines=ls;li=0;onEnd=cb||null;$('talk').hidden=false;showLine()}
+function showLine(){
+  full=lines[li];shown=0;clearInterval(typer);
+  const el=$('talk');
+  const render=()=>{el.innerHTML=full.slice(0,shown).replace(/\{(.+?)\}/g,'<b>$1</b>').replace(/\{[^}]*$/,'')+(shown>=full.length?'<span class="more">▼</span>':'')};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){shown=full.length;render();return}
+  typer=setInterval(()=>{shown+=2;if(shown>=full.length){shown=full.length;clearInterval(typer)}render()},28);
+}
+function adv(){
+  if(shown<full.length){shown=full.length;clearInterval(typer);$('talk').innerHTML=full.replace(/\{(.+?)\}/g,'<b>$1</b>')+'<span class="more">▼</span>';return}
+  li++;if(li<lines.length)showLine();else{$('talk').hidden=true;const f=onEnd;onEnd=null;if(f)f()}
+}
+$('talk').addEventListener('click',adv);
+
+/* ---------- overlay ---------- */
+const ov=$('ov');let lastFocus=null;
+function openOv(html,cls){lastFocus=document.activeElement;ov.innerHTML=`<div class="win ${cls||''}" role="dialog" aria-modal="true">${html}</div>`;ov.hidden=false;const f=ov.querySelector('button');if(f)f.focus();for(const b of ov.querySelectorAll('[data-x]'))b.onclick=closeOv}
+function closeOv(){ov.hidden=true;ov.innerHTML='';renderSeals();if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+ov.addEventListener('pointerdown',e=>{if(e.target===ov)closeOv()});
+const head=(n,small,title)=>`<div class="lt"><span class="wx">${n}</span><div><small>${small}</small><h3>${title}</h3></div><button class="btn" data-x>離開</button></div>`;
+
+function win(id,extra){
+  st.solved[id]=1;renderSeals();
+  const j=JOUR[id],n=ORDER.indexOf(id)+1;
+  openOv(`${head(n,'封蠟已拆開',j.t)}
+   <div class="stamp"><b>${DIG[id]}</b><div>線索數字到手！<br>${extra}</div></div>
+   <p style="margin:0">這一頁已經收進博物學家手札，之後可以隨時按「手札」複習。</p>
+   <div class="row"><button class="btn red" id="okb">收進手札</button></div>`,'ok');
+  $('okb').onclick=()=>{closeOv();const left=ORDER.filter(k=>!st.solved[k]).length;if(!left)talk(['四封密函都拆完了！數字依密函順序排好——{寶箱}應該打得開了。'])};
+}
+
+const P={
+ desk(){
+  if(!st.intro){
+   talk(['（深夜，師父的書房。燭火還亮著。）','師父已經三天沒有回來了。書桌上只留下一本手札，和一封蓋著紅色封蠟的信。','{信}：「徒弟，我被困在一個只有懂得觀察的人才找得到的地方。」','「四封封蠟密函藏在書房各處：{盆栽}、{標本櫃}、{實驗桌}、{望遠鏡}。用你學過的自然科學解開它們，每封會給你一個數字。」','「把數字依密函順序排好，就是{寶箱}的密碼。——你的師父」','（取得：博物學家手札。按 J 或右下的「手札」可以隨時翻閱。）'],()=>{st.intro=1;renderSeals()});
+   return;
+  }
+  const left=ORDER.filter(k=>!st.solved[k]).map(k=>STA.find(s=>s.id===k).name);
+  talk([left.length?`師父的信還攤在桌上。還沒拆開的密函在：{${left.join('、')}}。`:'四個數字都找齊了，去打開{寶箱}吧！']);
+ },
+ plant(){
+  const sel=new Set();
+  openOv(`${head(1,'第一封密函・植物',JOUR.plant.t)}
+   <p class="rd">「有的葉子，脈紋像琴弦一樣平行；有的葉子，脈紋像漁網一樣交錯。把<b>脈紋平行</b>的葉子都放進標本夾——放了幾片，就是第一個數字。」</p>
+   <div class="g6">${LEAVES.map((l,i)=>`<button class="pick" data-i="${i}" aria-pressed="false"><img alt="" src="${url(leaf(l.s,l.c))}"><span>${l.n}</span></button>`).join('')}</div>
+   <p class="msg" id="msg">點葉子選取，再點一次取消。</p>
+   <div class="row"><button class="btn red" id="go">放進標本夾</button></div>`);
+  for(const b of ov.querySelectorAll('.pick'))b.onclick=()=>{const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle('on',sel.has(i));b.setAttribute('aria-pressed',sel.has(i));$('msg').textContent=`已選 ${sel.size} 片`};
+  $('go').onclick=()=>{
+   const ok=LEAVES.every((l,i)=>!!l.m===sel.has(i));
+   if(ok)win('plant','平行脈的是稻、百合、玉米、竹，共 4 片，它們都是單子葉植物。');
+   else $('msg').textContent=sel.size?'標本夾裡有放錯或漏掉的葉子。仔細看：脈紋是平行，還是像網子一樣分岔？':'先選幾片葉子吧。';
+  };
+ },
+ bug(){
+  const sel=new Set();
+  openOv(`${head(2,'第二封密函・動物',JOUR.bug.t)}
+   <p class="rd">「標本櫃裡混進了冒牌貨。真正的<b>昆蟲</b>，身體分成頭、胸、腹三部分。把真正的昆蟲都挑出來——牠們共同的腳數，就是第二個數字。」</p>
+   <div class="g6">${BUG_ORDER.map(k=>`<button class="pick" data-k="${k}" aria-pressed="false"><img alt="" src="${url(spr(BUGS[k].r))}"><span>${BUGS[k].n}</span></button>`).join('')}</div>
+   <p class="msg" id="msg">點標本選取，再點一次取消。</p>
+   <div class="row"><button class="btn red" id="go">這些是昆蟲</button></div>`);
+  for(const b of ov.querySelectorAll('.pick'))b.onclick=()=>{const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle('on',sel.has(k));b.setAttribute('aria-pressed',sel.has(k));$('msg').textContent=`已選 ${sel.size} 隻`};
+  $('go').onclick=()=>{
+   const ok=BUG_ORDER.every(k=>!!BUGS[k].ins===sel.has(k));
+   if(ok)win('bug','蝴蝶、獨角仙、螞蟻都是昆蟲，胸部有 3 對腳，共 6 隻。蜘蛛、蠍子有 8 隻腳，蜈蚣的腳更多。');
+   else $('msg').textContent='還有冒牌貨，或漏了真的昆蟲。數數看腳：昆蟲剛好 3 對。';
+  };
+ },
+ lab(){
+  const tested=[0,0,0];
+  const fl=(i)=>url(spr(FLASK,{L:tested[i]?SOL[i].col:'#dfe9ea'}));
+  const phc=['#d0302a','#e0462e','#e8742e','#f0a43a','#e8d040','#b8d040','#3fae4a','#2fa08a','#2f8ac0','#3f5fd0','#4a48b0','#5a3aa0','#6a2f90','#5a2070'];
+  openOv(`${head(3,'第三封密函・化學',JOUR.lab.t)}
+   <p class="rd">「標籤掉了。一瓶是白醋、一瓶是食鹽水、一瓶是肥皂水。各滴一滴<b>廣用試劑</b>，看顏色找出<b>中性</b>的那一瓶——它的 pH 值，就是第三個數字。」</p>
+   <div class="flasks">${SOL.map((s,i)=>`<div><img id="f${i}" alt="" src="${fl(i)}" style="width:72px;height:63px;image-rendering:pixelated"><p id="t${i}">${s.k} 瓶</p><button class="btn" data-t="${i}">滴試劑</button></div>`).join('')}</div>
+   <div class="ph">${phc.map(c=>`<i style="background:${c}"></i>`).join('')}</div>
+   <div class="phl"><span>pH 1 酸</span><span>7 中性</span><span>14 鹼</span></div>
+   <p class="msg" id="msg">先滴試劑，再回答：哪一瓶是中性？</p>
+   <div class="row">${SOL.map((s,i)=>`<button class="btn red" data-a="${i}">${s.k} 瓶是中性</button>`).join('')}</div>`);
+  for(const b of ov.querySelectorAll('[data-t]'))b.onclick=()=>{const i=+b.dataset.t;tested[i]=1;$('f'+i).src=fl(i);$('t'+i).textContent=`${SOL[i].k} 瓶：變色了`;b.disabled=true;b.textContent='已滴'};
+  for(const b of ov.querySelectorAll('[data-a]'))b.onclick=()=>{
+   const i=+b.dataset.a;
+   if(!tested[i]){$('msg').textContent='還沒滴試劑，看不出來喔。';return}
+   if(SOL[i].ph==='7')win('lab','C 瓶變綠色，是中性的食鹽水，pH 7。A 瓶變藍紫（肥皂水，鹼性），B 瓶變紅（白醋，酸性）。');
+   else $('msg').textContent=`${SOL[i].k} 瓶的顏色偏${SOL[i].col==='#e0462e'?'紅，是酸性':'藍紫，是鹼性'}。中性會是什麼顏色？`;
+  };
+ },
+ star(){
+  openOv(`${head(4,'第四封密函・天文',JOUR.star.t)}
+   <p class="rd">「夜裡所有星星都繞著一顆星轉，只有它幾乎不動。先找到像勺子的<b>北斗七星</b>，順著勺口兩顆星往外延長——點出那顆星。延長的倍數，就是第四個數字。」</p>
+   <canvas id="sky" width="240" height="150"></canvas>
+   <p class="msg" id="msg">在星空裡點一顆星。</p>
+   <div class="row"><button class="btn" id="hb">給我提示</button></div>`);
+  const sk=$('sky'),c=sk.getContext('2d');let hint=0;
+  const DIP=[[44,114],[62,108],[80,112],[100,118],[96,136],[120,140],[126,122]];
+  const POL=[156,32],CAS=[[186,52],[197,40],[208,50],[220,36],[231,44]];
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const BG=[];for(let i=0;i<70;i++)BG.push([Math.floor(rnd()*240),Math.floor(rnd()*150),rnd()]);
+  const draw=()=>{
+   const gr=c.createLinearGradient(0,0,0,150);gr.addColorStop(0,'#0b1430');gr.addColorStop(1,'#1d2f5a');c.fillStyle=gr;c.fillRect(0,0,240,150);
+   for(const [x,y,b] of BG){c.fillStyle=b>.7?'#9fb0d8':'#5a6a98';c.fillRect(x,y,1,1)}
+   c.fillStyle='#0d1a12';for(let x=0;x<240;x++){const h=6+Math.round(3*Math.sin(x/9)+2*Math.sin(x/4));c.fillRect(x,150-h,1,h)}
+   const st2=(x,y,big)=>{c.fillStyle='#fff';c.fillRect(x,y,1,1);c.fillStyle='#dfe8ff';c.fillRect(x-1,y,3,1);c.fillRect(x,y-1,1,3);if(big){c.fillStyle='#ffffff88';c.fillRect(x-2,y,5,1);c.fillRect(x,y-2,1,5)}};
+   c.fillStyle='#ffffff30';
+   for(let i=0;i<DIP.length-1;i++){const [a,b]=DIP[i],[x2,y2]=DIP[i+1];const n=Math.max(Math.abs(x2-a),Math.abs(y2-b));for(let t=0;t<=n;t+=2)c.fillRect(Math.round(a+(x2-a)*t/n),Math.round(b+(y2-b)*t/n),1,1)}
+   {const [a,b]=DIP[3],[x2,y2]=DIP[6];const n=Math.max(Math.abs(x2-a),Math.abs(y2-b));for(let t=0;t<=n;t+=2)c.fillRect(Math.round(a+(x2-a)*t/n),Math.round(b+(y2-b)*t/n),1,1)}
+   DIP.forEach(([x,y])=>st2(x,y,1));CAS.forEach(([x,y])=>st2(x,y,1));st2(POL[0],POL[1],1);
+   for(const [x,y] of [[30,40],[90,30],[200,100],[170,80],[60,70]])st2(x,y,0);
+   if(hint){
+    const [mx,my]=DIP[5],[dx,dy]=DIP[6],vx=dx-mx,vy=dy-my;
+    c.fillStyle='#ffd24a';c.fillRect(mx-2,my-2,5,5);c.fillRect(dx-2,dy-2,5,5);
+    c.fillStyle='#fff';c.fillRect(mx,my,1,1);c.fillRect(dx,dy,1,1);
+    for(let k=1;k<=5;k++){const x=dx+vx*k,y=dy+vy*k;c.fillStyle='#ffd24a';c.fillRect(Math.round(x)-1,Math.round(y),3,1);c.fillRect(Math.round(x),Math.round(y)-1,1,3)}
+    c.fillStyle='#ffd24a88';for(let t=0;t<=1;t+=0.02)c.fillRect(Math.round(dx+vx*5*t),Math.round(dy+vy*5*t),1,1);
+   }
+  };
+  draw();
+  $('hb').onclick=()=>{hint=1;draw();$('msg').textContent='黃色是勺口的天璇、天樞。兩星距離往外量 1、2、3、4、5 倍……';};
+  sk.addEventListener('pointerdown',e=>{
+   const r=sk.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*240,y=(e.clientY-r.top)/r.height*150;
+   if(Math.hypot(x-POL[0],y-POL[1])<9){win('star','勺口兩星的距離往外延長約 5 倍，就是北極星。它幾乎不動，可以用來找北方。');return}
+   if(DIP.some(([a,b])=>Math.hypot(x-a,y-b)<8))$('msg').textContent='這是北斗七星的一顆。勺口是哪兩顆？順著它們往外延長。';
+   else if(CAS.some(([a,b])=>Math.hypot(x-a,y-b)<8))$('msg').textContent='這是 W 形的仙后座，它和北斗七星分在北極星的兩側。';
+   else $('msg').textContent='這顆不是。北極星在勺口延長線上，亮度中等、四周很空。';
+  });
+ },
+ chest(){
+  if(st.open){ending();return}
+  const d=[0,0,0,0];
+  const got=ORDER.map(k=>st.solved[k]?DIG[k]:'?').join(' ');
+  openOv(`${head(5,'終章',ORDER.every(k=>st.solved[k])?'打開寶箱':'上鎖的寶箱')}
+   <p class="rd">寶箱上有四位數的密碼鎖。鎖旁刻著一行小字：「數字的順序，就是密函的順序。」</p>
+   <p style="margin:0">手札裡記下的數字：<b style="color:#ffe9b0;font-weight:400">${got}</b></p>
+   <div class="dials">${d.map((v,i)=>`<div class="dial"><button data-u="${i}" aria-label="第${i+1}位加一">▲</button><span id="d${i}">0</span><button data-d="${i}" aria-label="第${i+1}位減一">▼</button></div>`).join('')}</div>
+   <p class="msg" id="msg"></p>
+   <div class="row" style="justify-content:center"><button class="btn red" id="go">轉開鎖</button></div>`);
+  const set=i=>$('d'+i).textContent=d[i];
+  for(const b of ov.querySelectorAll('[data-u]'))b.onclick=()=>{const i=+b.dataset.u;d[i]=(d[i]+1)%10;set(i)};
+  for(const b of ov.querySelectorAll('[data-d]'))b.onclick=()=>{const i=+b.dataset.d;d[i]=(d[i]+9)%10;set(i)};
+  $('go').onclick=()=>{
+   if(d.join('')===ORDER.map(k=>DIG[k]).join('')){st.open=1;ending()}
+   else $('msg').textContent=ORDER.every(k=>st.solved[k])?'喀……沒開。照密函一、二、三、四的順序排看看。':'喀……沒開。還有密函沒拆，先去找齊數字吧。';
+  };
+ }
+};
+function ending(){
+  const badge=spr(["....kkkkkk....","..kkSSSSSSkk..",".kSSYYYYYYSSk.",".kSYYGGGGYYSk.","kSYYGGYYGGYYSk","kSYGGYYYYGGYSk","kSYGYYYYYYGYSk","kSYGGYYYYGGYSk","kSYYGGYYGGYYSk",".kSYYGGGGYYSk.",".kSSYYYYYYSSk.","..kkSSSSSSkk..","...kCk..kCk...","..kCCk..kCCk.."]);
+  openOv(`${head('★','寶箱打開了','博物學家的最後一頁')}
+   <div class="stamp"><img alt="" src="${url(badge)}" style="width:84px;height:84px;image-rendering:pixelated"><div>箱子裡有一枚<b style="font-size:inherit;color:#ffe9b0">博物學家徽章</b>、手札的最後一頁，和一張還沒去過的地圖。</div></div>
+   <p class="rd">「徒弟，你找到這裡了。真正的寶藏不是箱子裡的東西，而是你剛剛用過的方法：<b>觀察、比較、推理、驗證</b>。下一站——電學實驗室，我在那裡等你。」</p>
+   <p style="margin:0;color:var(--mute)">示意版到這裡結束。下一站可以做成另一個主題的擴充關卡。</p>
+   <div class="row"><button class="btn red" id="jb">翻開手札</button><button class="btn" data-x>回到書房</button></div>`,'ok');
+  $('jb').onclick=journal;
+  for(const b of ov.querySelectorAll('[data-x]'))b.onclick=closeOv;
+}
+function interact(s){
+  if(s.id!=='desk'&&!st.intro){talk(['（好像應該先看看書桌上那封信。）']);return}
+  if(s.id!=='desk'&&s.id!=='chest'&&st.solved[s.id]){talk([`這封密函已經拆開了，數字是 {${DIG[s.id]}}。內容記在手札裡。`]);return}
+  P[s.id]();
+}
+
+/* ---------- journal ---------- */
+function journal(){
+  if(!st.intro){talk(['（手札還在師父的書桌上。）']);return}
+  let cur=ORDER.find(k=>!st.solved[k])||'plant';
+  const starImg=()=>{const c=document.createElement('canvas');c.width=16;c.height=16;const x=c.getContext('2d');x.fillStyle='#1d2f5a';x.fillRect(0,0,16,16);x.fillStyle='#ffd24a';x.fillRect(7,3,1,9);x.fillRect(3,7,9,1);x.fillRect(6,6,3,3);x.fillStyle='#fff';x.fillRect(7,7,1,1);return url(c)};
+  const render=()=>{
+   const j=JOUR[cur],n=ORDER.indexOf(cur)+1,ok=st.solved[cur];
+   $('pg').innerHTML=ok?`<img alt="" src="${j.img?j.img():starImg()}"><h4>${j.t}</h4><p>${j.k}</p><span class="dg">線索數字：${DIG[cur]}</span>`:`<div class="lock"><div><i></i>第 ${n} 封密函還沒拆開<br>到「${STA.find(s=>s.id===cur).name}」找找看。</div></div>`;
+   for(const b of ov.querySelectorAll('.tabs button'))b.classList.toggle('on',b.dataset.k===cur);
+  };
+  openOv(`<div class="lt"><span class="wx">✎</span><div><small>${ORDER.filter(k=>st.solved[k]).length} / 4 頁已解鎖</small><h3>博物學家手札</h3></div><button class="btn" data-x>闔上</button></div>
+   <div class="jr" style="margin-top:14px"><div class="tabs">${ORDER.map((k,i)=>`<button data-k="${k}">${'一二三四'[i]}・${STA.find(s=>s.id===k).name}</button>`).join('')}</div><div class="page" id="pg"></div></div>`);
+  for(const b of ov.querySelectorAll('.tabs button'))b.onclick=()=>{cur=b.dataset.k;render()};
+  render();
+}
+
+/* ---------- HUD ---------- */
+function renderSeals(){
+  $('seals').innerHTML=ORDER.map((k,i)=>`<span class="sl ${st.solved[k]?'on':''}" title="第${i+1}封密函">${st.solved[k]?DIG[k]:'?'}</span>`).join('')+`<span class="code">${st.open?'寶箱已開':'寶箱密碼'}</span>`;
+}
+$('bJ').onclick=journal;
+$('bR').onclick=()=>{
+  if($('bR').dataset.c){st=fresh();path=[];goal=null;$('bR').textContent='重來';delete $('bR').dataset.c;renderSeals();return}
+  $('bR').dataset.c=1;$('bR').textContent='確定重來？';setTimeout(()=>{if($('bR').dataset.c){delete $('bR').dataset.c;$('bR').textContent='重來'}},3000);
+};
+
+/* ---------- boot ---------- */
+function start(d){
+  if(d&&d.st&&d.st.solved)st=Object.assign(fresh(),d.st);
+  renderSeals();requestAnimationFrame(step);
+  if(!st.intro)setTimeout(()=>{if(!st.intro&&$('talk').hidden&&$('ov').hidden)talk(['（按空白鍵或點一下對話框繼續。先走到中間的{書桌}看看。）'])},600);
+}
+window.claude?.hot?.snapshot?.(()=>({st}));
+const boot=()=>window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+document.fonts&&document.fonts.ready?document.fonts.ready.then(boot,boot):boot();
+}
+</script>
+</body>
+</html>
